@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Page - Bank Alfalah Gateway</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- CryptoJS CDN for Hash Encryption -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+<body>
+   
+
+<div class="checkout-container">
+
+    <h2>Checkout</h2>
+
+    <div class="product">
+        <img src="/New folder/img/unnamed.png" alt="Product">
+        <div>
+            <h3>Wireless Headphones</h3>
+            <p>Price: PKR 50</p>
+        </div>
+    </div>
+
+    <!-- Handshake Form for Alfa Payment Gateway -->
+    <form action="https://sandbox.bankalfalah.com/HS/HS/HS" id="Handshakeform" method="post">
+
+        <label>Full Name</label>
+        <input type="text" placeholder="Enter your name" required>
+
+        <label>Email</label>
+        <input type="email" placeholder="Enter your email" required>
+
+        <label>Address</label>
+        <textarea placeholder="Enter your address"></textarea>
+
+        <div class="total">
+            <h3>Total: PKR 50</h3>
+        </div>
+
+        <!-- Encryption Keys (Sandbox / Testing Keys) -->
+        <input id="Key1" name="Key1" type="hidden" value="VKBznDakVgteJFyw">
+        <input id="Key2" name="Key2" type="hidden" value="0145625592969603">
+
+        <!-- APG Handshake Hidden Fields -->
+        <input id="HS_RequestHash" name="HS_RequestHash" type="hidden" value="1001">
+        <input id="HS_IsRedirectionRequest" name="HS_IsRedirectionRequest" type="hidden" value="1">
+        <input id="HS_ChannelId" name="HS_ChannelId" type="hidden" value="1001">
+        <input id="HS_ReturnURL" name="HS_ReturnURL" type="hidden" value="https://alfa-gray.vercel.app/payment/return">
+        <input id="HS_MerchantId" name="HS_MerchantId" type="hidden" value="OUU362MB1uqkcCOK5leJYsVN7RAEvhQwVBVqU8yFCrpMOuai+prOI9O1VZW+Iw31UpS8E/1XS9M=">
+        <input id="HS_StoreId" name="HS_StoreId" type="hidden" value="021865">
+        <input id="HS_MerchantHash" name="HS_MerchantHash" type="hidden" value="OUU362MB1uqkcCOK5leJYsVN7RAEvhQwVBVqU8yFCrpMOuai+prOI9O1VZW+Iw31UpS8E/1XS9M=">
+        <input id="HS_MerchantUsername" name="HS_MerchantUsername" type="hidden" value="ixahyt ">
+        <input id="HS_MerchantPassword" name="HS_MerchantPassword" type="hidden" value="xBaDVYw1GC1vFzk4yqF7CA==">
+        <input id="HS_TransactionReferenceNumber" name="HS_TransactionReferenceNumber" type="hidden" value="ORD-1001">
+
+        <button type="button" id="payBtn">Pay Now</button>
+
+    </form>
+
+</div>
+
+<script>
+document.getElementById("payBtn").addEventListener("click", function () {
+    
+    
+    document.getElementById("HS_TransactionReferenceNumber").value = "ORD-" + Date.now();
+
+    
+    var mapString = "";
+    var formName = "Handshakeform";
+    
+    var inputs = document.querySelectorAll("#" + formName + " input[type='hidden']");
+    inputs.forEach(function(input) {
+        if (input.id !== "" && input.id !== "HS_RequestHash" && input.id !== "Key1" && input.id !== "Key2") {
+            mapString += input.id + "=" + input.value + "&";
+        }
+    });
+
+    
+    mapString = mapString.substring(0, mapString.length - 1);
+
+    
+    var key1 = CryptoJS.enc.Utf8.parse(document.getElementById("Key1").value);
+    var key2 = CryptoJS.enc.Utf8.parse(document.getElementById("Key2").value);
+
+    var encryptedHash = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(mapString), key1, {
+        keySize: 128 / 8,
+        iv: key2,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+    });
+
+    
+    document.getElementById("HS_RequestHash").value = encryptedHash.toString();
+
+    
+    document.getElementById("Handshakeform").submit();
+});
+</script>
+
+</body>
+</html>
+
+
+</body>
+</html>
